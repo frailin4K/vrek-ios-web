@@ -67,7 +67,7 @@ manifest = {
 (DST / "manifest.webmanifest").write_text(json.dumps(manifest, ensure_ascii=False, indent=2))
 
 sw = r"""/* VREK iOS PWA service worker: app shell offline, network-first pages. */
-const VERSION = "vrek-ios-2026-12-27-1";
+const VERSION = "vrek-ios-2026-12-27-2";
 const SHELL = ["/", "/app", "/index.html", "/manifest.webmanifest",
   "/assets/logo.png", "/assets/favicon.png", "/assets/apple-touch-icon.png",
   "/assets/icons/icon-192.png", "/assets/icons/icon-512.png", "/assets/supabase.js"];
@@ -119,6 +119,19 @@ HEAD = f"""
 {splash_links}
 <style id="vrek-ios-pwa-css">
 html,body{{overscroll-behavior:none;-webkit-touch-callout:none}}
+/* iOS standalone: logo/campana/avatar por debajo de la barra de estado
+   (la web no suma el área segura superior) y navegación inferior un poco
+   más baja, sin pegarse al indicador de inicio. */
+.app-top{{height:calc(64px + env(safe-area-inset-top))!important;
+ padding-top:calc(14px + env(safe-area-inset-top))!important}}
+@media(orientation:landscape){{
+ .app-top{{height:calc(68px + env(safe-area-inset-top))!important;
+  padding-top:env(safe-area-inset-top)!important}}
+}}
+.app-bottom{{padding-bottom:max(6px,calc(env(safe-area-inset-bottom) - 4px))!important}}
+@media(max-width:700px){{
+ .notif-panel{{top:calc(74px + env(safe-area-inset-top))!important}}
+}}
 body{{touch-action:manipulation;-webkit-user-select:none;user-select:none}}
 input,textarea,select,[contenteditable]{{-webkit-user-select:text;user-select:text}}
 #vrek-install-hint{{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99999;
