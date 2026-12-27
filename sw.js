@@ -1,5 +1,5 @@
 /* VREK iOS PWA service worker: app shell offline, network-first pages. */
-const VERSION = "vrek-ios-2026-12-27-2";
+const VERSION = "vrek-ios-2026-12-27-3";
 const SHELL = ["/", "/app", "/index.html", "/manifest.webmanifest",
   "/assets/logo.png", "/assets/favicon.png", "/assets/apple-touch-icon.png",
   "/assets/icons/icon-192.png", "/assets/icons/icon-512.png", "/assets/supabase.js"];
@@ -15,7 +15,7 @@ self.addEventListener("fetch", e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== location.origin) return; // API/media: network
   if (req.mode === "navigate") {
-    e.respondWith(fetch(req).then(res => {
+    e.respondWith(fetch(req, {cache: "no-store"}).then(res => {
       const copy = res.clone();
       caches.open(VERSION).then(c => c.put("/index.html", copy));
       return res;
@@ -23,7 +23,7 @@ self.addEventListener("fetch", e => {
     return;
   }
   e.respondWith(caches.match(req).then(hit => {
-    const net = fetch(req).then(res => {
+    const net = fetch(req, {cache: "no-cache"}).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
       return res;
     }).catch(() => hit);

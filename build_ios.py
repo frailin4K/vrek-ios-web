@@ -67,7 +67,7 @@ manifest = {
 (DST / "manifest.webmanifest").write_text(json.dumps(manifest, ensure_ascii=False, indent=2))
 
 sw = r"""/* VREK iOS PWA service worker: app shell offline, network-first pages. */
-const VERSION = "vrek-ios-2026-12-27-2";
+const VERSION = "vrek-ios-2026-12-27-3";
 const SHELL = ["/", "/app", "/index.html", "/manifest.webmanifest",
   "/assets/logo.png", "/assets/favicon.png", "/assets/apple-touch-icon.png",
   "/assets/icons/icon-192.png", "/assets/icons/icon-512.png", "/assets/supabase.js"];
@@ -83,7 +83,7 @@ self.addEventListener("fetch", e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== location.origin) return; // API/media: network
   if (req.mode === "navigate") {
-    e.respondWith(fetch(req).then(res => {
+    e.respondWith(fetch(req, {cache: "no-store"}).then(res => {
       const copy = res.clone();
       caches.open(VERSION).then(c => c.put("/index.html", copy));
       return res;
@@ -91,7 +91,7 @@ self.addEventListener("fetch", e => {
     return;
   }
   e.respondWith(caches.match(req).then(hit => {
-    const net = fetch(req).then(res => {
+    const net = fetch(req, {cache: "no-cache"}).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
       return res;
     }).catch(() => hit);
@@ -119,18 +119,27 @@ HEAD = f"""
 {splash_links}
 <style id="vrek-ios-pwa-css">
 html,body{{overscroll-behavior:none;-webkit-touch-callout:none}}
-/* iOS standalone: logo/campana/avatar por debajo de la barra de estado
-   (la web no suma el área segura superior) y navegación inferior un poco
-   más baja, sin pegarse al indicador de inicio. */
-.app-top{{height:calc(64px + env(safe-area-inset-top))!important;
- padding-top:calc(14px + env(safe-area-inset-top))!important}}
+/* iOS standalone: logo/campana/avatar BIEN por debajo de la barra de
+   estado/Dynamic Island. max() con mínimo fijo porque en la PWA ya
+   instalada env(safe-area-inset-top) puede venir en 0 (iOS cachea las
+   metas al instalar) y entonces no bajaba nada. */
+:root{{--vrek-safe-top:max(env(safe-area-inset-top),48px)}}
+html.vrek-standalone .app-top{{height:calc(70px + var(--vrek-safe-top))!important;
+ padding-top:calc(20px + var(--vrek-safe-top))!important;
+ align-items:flex-start!important}}
+html.vrek-standalone .pick-bell{{top:calc(16px + var(--vrek-safe-top))!important}}
+html.vrek-standalone .detail-back{{top:calc(84px + var(--vrek-safe-top))!important}}
+html.vrek-standalone .wa-head{{padding-top:calc(12px + var(--vrek-safe-top))!important}}
 @media(orientation:landscape){{
- .app-top{{height:calc(68px + env(safe-area-inset-top))!important;
-  padding-top:env(safe-area-inset-top)!important}}
+ html.vrek-standalone .app-top{{height:calc(62px + max(env(safe-area-inset-top),10px))!important;
+  padding-top:calc(14px + max(env(safe-area-inset-top),10px))!important}}
 }}
-.app-bottom{{padding-bottom:max(6px,calc(env(safe-area-inset-bottom) - 4px))!important}}
+/* Navegación inferior bien baja, pegada al borde sin tapar el indicador */
+html.vrek-standalone .app-bottom{{padding-top:4px!important;
+ padding-bottom:max(0px,calc(env(safe-area-inset-bottom) - 22px))!important}}
+html.vrek-standalone .app-bottom a{{min-height:44px!important;padding-bottom:0!important}}
 @media(max-width:700px){{
- .notif-panel{{top:calc(74px + env(safe-area-inset-top))!important}}
+ html.vrek-standalone .notif-panel{{top:calc(88px + var(--vrek-safe-top))!important}}
 }}
 body{{touch-action:manipulation;-webkit-user-select:none;user-select:none}}
 input,textarea,select,[contenteditable]{{-webkit-user-select:text;user-select:text}}
@@ -159,8 +168,15 @@ BODY_JS = r"""
       if (hadController && !reloading) { reloading = true; location.reload(); }
       hadController = true;
     });
-    window.addEventListener("load", () =>
-      navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {}));
+    const registerSW = () =>
+      navigator.serviceWorker.register("/sw.js?v=2026-12-27-3",
+        { scope: "/", updateViaCache: "none" })
+        .then(reg => reg.update()).catch(() => {});
+    window.addEventListener("load", registerSW);
+    window.addEventListener("pageshow", registerSW);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) registerSW();
+    });
   }
   // Install hint: only iPhone/iPad Safari, not installed, not dismissed.
   const ua = navigator.userAgent;
