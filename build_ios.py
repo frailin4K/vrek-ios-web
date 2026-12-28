@@ -67,7 +67,7 @@ manifest = {
 (DST / "manifest.webmanifest").write_text(json.dumps(manifest, ensure_ascii=False, indent=2))
 
 sw = r"""/* VREK iOS PWA service worker: app shell offline, network-first pages. */
-const VERSION = "vrek-ios-2026-12-28-1";
+const VERSION = "vrek-ios-2026-12-28-4";
 const SHELL = ["/", "/app", "/index.html", "/manifest.webmanifest",
   "/assets/logo.png", "/assets/favicon.png", "/assets/apple-touch-icon.png",
   "/assets/icons/icon-192.png", "/assets/icons/icon-512.png", "/assets/supabase.js"];
@@ -163,20 +163,9 @@ BODY_JS = r"""
   const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
   if (standalone) document.documentElement.classList.add("vrek-standalone");
   if ("serviceWorker" in navigator) {
-    let hadController = !!navigator.serviceWorker.controller, reloading = false;
-    navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (hadController && !reloading) { reloading = true; location.reload(); }
-      hadController = true;
-    });
-    const registerSW = () =>
-      navigator.serviceWorker.register("/sw.js?v=2026-12-27-3",
-        { scope: "/", updateViaCache: "none" })
-        .then(reg => reg.update()).catch(() => {});
-    window.addEventListener("load", registerSW);
-    window.addEventListener("pageshow", registerSW);
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) registerSW();
-    });
+    window.addEventListener("load", () =>
+      navigator.serviceWorker.register("/sw.js",
+        { scope: "/", updateViaCache: "none" }).catch(() => {}));
   }
   // Install hint: only iPhone/iPad Safari, not installed, not dismissed.
   const ua = navigator.userAgent;
