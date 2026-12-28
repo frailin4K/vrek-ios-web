@@ -67,7 +67,7 @@ manifest = {
 (DST / "manifest.webmanifest").write_text(json.dumps(manifest, ensure_ascii=False, indent=2))
 
 sw = r"""/* VREK iOS PWA service worker: app shell offline, network-first pages. */
-const VERSION = "vrek-ios-2026-12-28-4";
+const VERSION = "vrek-ios-2026-12-28-6";
 const SHELL = ["/", "/app", "/index.html", "/manifest.webmanifest",
   "/assets/logo.png", "/assets/favicon.png", "/assets/apple-touch-icon.png",
   "/assets/icons/icon-192.png", "/assets/icons/icon-512.png", "/assets/supabase.js"];
@@ -198,7 +198,8 @@ html = html.replace('<meta name="viewport" content="width=device-width, initial-
   '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">'
   + HEAD, 1)
 assert "vrek-ios-pwa-css" in html and "manifest.webmanifest" in html
-html = html.replace("</body>", BODY_JS + "</body>", 1)
+idx = html.rfind("</body>")
+html = html[:idx] + BODY_JS + html[idx:]
 assert "vrek-ios-pwa-js" in html
 (DST / "index.html").write_text(html, encoding="utf-8")
 (DST / "404.html").write_text(html, encoding="utf-8")
