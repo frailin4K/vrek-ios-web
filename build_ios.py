@@ -67,7 +67,7 @@ manifest = {
 (DST / "manifest.webmanifest").write_text(json.dumps(manifest, ensure_ascii=False, indent=2))
 
 sw = r"""/* VREK iOS PWA service worker: app shell offline, network-first pages. */
-const VERSION = "vrek-ios-2026-12-27-3";
+const VERSION = "vrek-ios-2026-12-28-1";
 const SHELL = ["/", "/app", "/index.html", "/manifest.webmanifest",
   "/assets/logo.png", "/assets/favicon.png", "/assets/apple-touch-icon.png",
   "/assets/icons/icon-192.png", "/assets/icons/icon-512.png", "/assets/supabase.js"];
