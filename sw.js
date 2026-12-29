@@ -1,4 +1,4 @@
-/* VREK iOS pausado temporalmente: limpia caché, se desregistra y redirige a vorek.lat. */
+/* v2: redirección inmediata, limpieza de caché y desregistro. */
 self.addEventListener("install", function(e){ e.waitUntil(self.skipWaiting()); });
 self.addEventListener("activate", function(e){
   e.waitUntil((async function(){
