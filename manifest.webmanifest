@@ -1,84 +1,17 @@
 {
   "name": "VREK",
   "short_name": "VREK",
-  "description": "VREK en tu iPhone: películas, series, anime, novelas y WWE, sincronizado con tu cuenta.",
+  "description": "VREK está en vorek.lat.",
   "id": "/",
-  "start_url": "/app",
+  "start_url": "/",
   "scope": "/",
-  "display": "standalone",
-  "orientation": "any",
+  "display": "browser",
   "background_color": "#070707",
   "theme_color": "#070707",
   "lang": "es",
   "dir": "ltr",
-  "categories": [
-    "entertainment"
-  ],
   "icons": [
-    {
-      "src": "/assets/icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/assets/icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/assets/icons/maskable-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "/assets/icons/maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
-  ],
-  "screenshots": [
-    {
-      "src": "/assets/inicio.jpg",
-      "sizes": "416x900",
-      "type": "image/jpeg",
-      "form_factor": "narrow",
-      "label": "Inicio de VREK"
-    }
-  ],
-  "shortcuts": [
-    {
-      "name": "Inicio",
-      "url": "/app",
-      "icons": [
-        {
-          "src": "/assets/icons/icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
-    {
-      "name": "Buscar",
-      "url": "/app/buscar",
-      "icons": [
-        {
-          "src": "/assets/icons/icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
-    {
-      "name": "Mi lista",
-      "url": "/app/mi-lista",
-      "icons": [
-        {
-          "src": "/assets/icons/icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    }
+    {"src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
   ]
 }

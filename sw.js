@@ -1,32 +1,20 @@
-/* VREK iOS PWA service worker: app shell offline, network-first pages. */
-const VERSION = "vrek-ios-2026-12-29-7";
-const SHELL = ["/", "/app", "/index.html", "/manifest.webmanifest",
-  "/assets/logo.png", "/assets/favicon.png", "/assets/apple-touch-icon.png",
-  "/assets/icons/icon-192.png", "/assets/icons/icon-512.png", "/assets/supabase.js"];
-self.addEventListener("install", e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+/* VREK iOS pausado temporalmente: limpia caché, se desregistra y redirige a vorek.lat. */
+self.addEventListener("install", function(e){ e.waitUntil(self.skipWaiting()); });
+self.addEventListener("activate", function(e){
+  e.waitUntil((async function(){
+    try{
+      var keys = await caches.keys();
+      await Promise.all(keys.map(function(k){ return caches.delete(k); }));
+    }catch(_){}
+    try{ await self.clients.claim(); }catch(_){}
+    try{ await self.registration.unregister(); }catch(_){}
+  })());
 });
-self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(keys =>
-    Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))
-  ).then(() => self.clients.claim()));
-});
-self.addEventListener("fetch", e => {
-  const req = e.request, url = new URL(req.url);
-  if (req.method !== "GET" || url.origin !== location.origin) return; // API/media: network
-  if (req.mode === "navigate") {
-    e.respondWith(fetch(req, {cache: "no-store"}).then(res => {
-      const copy = res.clone();
-      caches.open(VERSION).then(c => c.put("/index.html", copy));
-      return res;
-    }).catch(() => caches.match("/index.html")));
-    return;
+self.addEventListener("fetch", function(e){
+  if(e.request.mode === "navigate"){
+    var url = new URL(e.request.url);
+    var safe = /^\/(app|descargas)(\/|$)/.test(url.pathname);
+    var dest = "https://vorek.lat" + (safe ? url.pathname + url.search + url.hash : "/");
+    e.respondWith(Response.redirect(dest, 302));
   }
-  e.respondWith(caches.match(req).then(hit => {
-    const net = fetch(req, {cache: "no-cache"}).then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
-      return res;
-    }).catch(() => hit);
-    return hit || net; // stale-while-revalidate for static assets
-  }));
 });
